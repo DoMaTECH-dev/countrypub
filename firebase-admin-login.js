@@ -1,8 +1,8 @@
 import { initializeApp } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-app.js";
 import {
   browserLocalPersistence, browserSessionPersistence, getAuth, onAuthStateChanged,
-  createUserWithEmailAndPassword, setPersistence, signInWithEmailAndPassword,
-  signOut as firebaseSignOut, updateProfile
+  createUserWithEmailAndPassword, reload, sendEmailVerification, setPersistence,
+  signInWithEmailAndPassword, signOut as firebaseSignOut, updateProfile
 } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-auth.js";
 import {
   addDoc, collection, doc, getDoc, getDocs, getFirestore, serverTimestamp,
@@ -59,19 +59,36 @@ export function signOut() {
 
 export async function signInAdmin(email, password, remember) {
   if (email.toLowerCase() !== adminEmail) {
-    throw new Error("Use o e-mail administrativo cadastrado.");
+    throw new Error(`Use o e-mail administrativo cadastrado: ${adminEmail}.`);
   }
+  let signedIn = false;
   try {
     await setPersistence(auth, remember ? browserLocalPersistence : browserSessionPersistence);
     const { user } = await signInWithEmailAndPassword(auth, adminEmail, password);
-    if (!isAdmin(user)) {
-      await firebaseSignOut(auth);
-      throw new Error("A conta administrativa precisa ser autorizada e ter o e-mail verificado.");
+    signedIn = true;
+    if (user.uid !== adminUid || user.email !== adminEmail) {
+      throw new Error("Esta conta não está autorizada para o painel.");
+    }
+    await reload(user);
+    if (!user.emailVerified) {
+      try {
+        await sendEmailVerification(user);
+      } catch (error) {
+        throw new Error("O e-mail ainda não foi verificado. Não foi possível enviar o link de verificação; tente novamente mais tarde.");
+      }
+      throw new Error("Enviamos um link de verificação para o e-mail administrativo. Confirme o e-mail e entre novamente.");
     }
   } catch (error) {
+    if (signedIn) await firebaseSignOut(auth).catch(() => {});
     if (!error.code) throw error;
     if (["auth/invalid-credential", "auth/user-not-found", "auth/wrong-password"].includes(error.code)) {
       throw new Error("E-mail ou senha incorretos.");
+    }
+    if (error.code === "auth/too-many-requests") {
+      throw new Error("Muitas tentativas de acesso. Aguarde e tente novamente.");
+    }
+    if (error.code === "auth/network-request-failed") {
+      throw new Error("Sem conexão com o Firebase. Verifique a internet e tente novamente.");
     }
     throw new Error("Não foi possível entrar pelo Firebase. Tente novamente.");
   }
