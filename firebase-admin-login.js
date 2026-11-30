@@ -38,9 +38,6 @@ export async function signInAdmin(email, password, remember) {
     if (["auth/invalid-credential", "auth/user-not-found", "auth/wrong-password"].includes(error.code)) {
       throw new Error("E-mail ou senha incorretos.");
     }
-    if (error.code === "auth/too-many-requests") {
-      throw new Error("Muitas tentativas. Aguarde um pouco e tente novamente.");
-    }
     throw new Error("Não foi possível entrar pelo Firebase. Tente novamente.");
   }
 }
