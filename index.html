@@ -156,6 +156,7 @@ footer{background:#050505}
 .cart-total{display:flex;justify-content:space-between;align-items:center;margin:20px 0;font-size:20px}
 .checkout-card{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:min(520px,92vw);max-height:92vh;overflow:auto;background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:24px}
 .checkout-card form{display:grid;gap:12px;margin-top:18px}
+.checkout-card .checkout-submit{width:100%;border:0;cursor:pointer;text-align:center;align-self:stretch}
 .checkout-card input,.checkout-card select{width:100%;padding:12px;border:1px solid var(--line);border-radius:8px;background:var(--bg);color:var(--ink);font:inherit}
 .checkout-card label{display:grid;gap:6px;font-size:14px;font-weight:600}
 .checkout-card label[hidden]{display:none}
@@ -231,7 +232,7 @@ footer .cols>.footer-store-info{grid-column:1;display:grid;gap:2px;color:var(--m
 <label id="deliveryReferenceLabel" hidden>Complemento / referência (opcional)<input name="reference" placeholder="Apartamento, casa, ponto de referência" disabled></label>
 <label>Observações<textarea name="notes" rows="3" style="resize:vertical;padding:12px;border:1px solid var(--line);border-radius:8px;background:var(--bg);color:var(--ink);font:inherit"></textarea></label>
 <label>Forma de pagamento<select name="payment" required><option>Pix</option><option>Dinheiro</option><option>Cartão</option></select></label>
-<button class="p" type="submit">Confirmar pedido de teste</button>
+<button class="btn checkout-submit" type="submit">Finalizar compra</button>
 </form>
 </div>
 </div>
@@ -295,7 +296,7 @@ var f=new FormData(e.target),total=cart.reduce(function(n,item){return n+item.pr
 var orders=JSON.parse(localStorage.getItem("cp_orders")||"[]");
 orders.unshift({id:"CP-"+Date.now().toString().slice(-7),date:new Date().toLocaleString("pt-BR"),customer:f.get("name"),phone:f.get("phone"),delivery:f.get("delivery"),address:f.get("address")||"",reference:f.get("reference")||"",payment:f.get("payment"),notes:f.get("notes"),items:cart.map(function(x){return {name:x.name,q:x.q,price:x.price}}),total:total,status:"Novo"});
 localStorage.setItem("cp_orders",JSON.stringify(orders));
-cart=[];cartSave();e.target.reset();syncDeliveryFields();closeCheckout();toast("Pedido de teste registrado com sucesso!");
+cart=[];cartSave();e.target.reset();syncDeliveryFields();closeCheckout();toast("Pedido registrado com sucesso!");
 });
 var searchForm=document.querySelector(".search");
 searchForm.addEventListener("submit",function(e){e.preventDefault();var q=e.target.querySelector("input").value.trim().toLowerCase();document.querySelectorAll(".card").forEach(function(card){card.style.display=card.querySelector("h3").textContent.toLowerCase().includes(q)?"flex":"none"});document.getElementById("ofertas").scrollIntoView({behavior:"smooth"})});
