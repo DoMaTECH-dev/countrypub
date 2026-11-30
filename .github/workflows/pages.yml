@@ -26,10 +26,15 @@ jobs:
         uses: actions/checkout@v4
       - name: Configure Pages
         uses: actions/configure-pages@v5
+      - name: Prepare presentation site
+        run: |
+          mkdir -p public/images
+          cp index.html public/index.html
+          cp images/country-pub-hero.png public/images/country-pub-hero.png
       - name: Upload site artifact
         uses: actions/upload-pages-artifact@v3
         with:
-          path: "."
+          path: "public"
       - name: Deploy to GitHub Pages
         id: deployment
         uses: actions/deploy-pages@v4
