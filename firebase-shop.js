@@ -1,6 +1,6 @@
 import { initializeApp } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-app.js";
 import {
-  browserLocalPersistence, browserSessionPersistence, createUserWithEmailAndPassword,
+  browserLocalPersistence, createUserWithEmailAndPassword,
   getAuth, onAuthStateChanged, sendEmailVerification, setPersistence,
   signInWithEmailAndPassword, signOut, updateProfile
 } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-auth.js";
@@ -44,7 +44,7 @@ const shop = {
     if (admin && name !== null) throw new Error("Entre com a conta já cadastrada no Firebase.");
     if (name !== null && !name) throw new Error("Informe seu nome.");
     try {
-      await setPersistence(auth, admin ? browserSessionPersistence : browserLocalPersistence);
+      await setPersistence(auth, browserLocalPersistence);
       const { user } = name === null
         ? await signInWithEmailAndPassword(auth, email, password)
         : await createUserWithEmailAndPassword(auth, email, password);
