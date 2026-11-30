@@ -103,15 +103,10 @@ th{color:var(--muted);font-weight:600}
 .in{color:#6fcf8a}.out,.low{color:#ef7b6e}.low{font-weight:600}
 #lm{position:fixed;inset:0;z-index:60;background:rgba(0,0,0,.72);display:none;place-items:center;padding:20px}
 #lm.on{display:grid}
-#entryModal{position:fixed;inset:0;z-index:62;background:rgba(0,0,0,.72);display:none;place-items:center;padding:20px}
-#entryModal.on{display:grid}
 #clm{position:fixed;inset:0;z-index:60;background:rgba(0,0,0,.72);display:none;place-items:center;padding:20px}
 #clm.on{display:grid}
 .lm{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:28px;width:100%;max-width:360px;display:grid;gap:12px}
 .lm .err{color:#ef7b6e;font-size:14px;min-height:20px;margin:0}
-.entry-actions{display:grid;grid-template-columns:1fr 1fr;gap:10px}
-#entryModal button{font:600 15px "Bricolage Grotesque",system-ui,sans-serif;cursor:pointer;border-radius:8px;padding:10px 12px;border:1px solid var(--line);background:var(--bg);color:var(--ink)}
-#entryModal button.p{background:var(--hl);border-color:var(--hl);color:#1a1612}
 .client-toggle{border:0!important;background:transparent!important;color:var(--hl)!important;padding:4px!important}
 .admin-access{color:var(--muted);font-size:13px;margin-top:8px}
 .admin-access:hover{color:var(--hl);opacity:1}
@@ -218,7 +213,6 @@ footer .footer-social-buttons{display:flex;align-items:center;gap:14px;margin-to
 
 
 </div><div class="fine">© 2026 <span data-brand>Country Pub</span> · Desenvolvido por DoMatech · Contato: <a href="mailto:domatech.dev@gmail.com">domatech.dev@gmail.com</a> · Produtos para maiores de 18 anos.</div></div></footer>
-<div id="entryModal" role="dialog" aria-modal="true" aria-labelledby="entryTitle"><div class="lm"><h2 id="entryTitle">Entrar</h2><p class="login-help">Escolha como deseja acessar.</p><div class="entry-actions"><button type="button" class="p" id="entryCustomer">Cliente</button><button type="button" id="entryAdmin">Gestão</button></div><button type="button" id="entryClose">Cancelar</button></div></div>
 <div id="lm" role="dialog" aria-modal="true" aria-labelledby="lt"><form class="lm" id="lf"><h2 id="lt">Acesso administrativo</h2><input id="lu" type="email" placeholder="E-mail administrativo" autocomplete="username" aria-label="E-mail administrativo" required><input id="lp" type="password" inputmode="numeric" pattern="[0-9]{8}" maxlength="8" placeholder="Senha com 8 dígitos" autocomplete="current-password" aria-label="Senha com 8 dígitos" required><label class="remember-row"><input id="lr" type="checkbox"> Manter acesso neste navegador</label><p class="err" id="le" role="alert"></p><button class="p">Entrar no painel</button><button type="button" id="lc">Cancelar</button></form></div>
 <div id="clm" role="dialog" aria-modal="true" aria-labelledby="clt"><form class="lm" id="clf"><h2 id="clt">Acesse sua conta</h2><p class="login-help">Entre ou crie sua conta de demonstração neste navegador.</p><div id="clientSession" hidden><p class="client-session" id="clientSessionText"></p><button type="button" id="clientLogout">Sair da conta</button></div><div id="clientFields"><input id="clientName" name="name" placeholder="Seu nome" autocomplete="name" aria-label="Seu nome" hidden><input id="clientEmail" name="email" type="email" placeholder="E-mail" autocomplete="email" aria-label="E-mail" required><input id="clientPassword" name="password" type="password" minlength="8" placeholder="Senha (mínimo 8 caracteres)" autocomplete="current-password" aria-label="Senha" required></div><p class="err" id="clientError" role="alert"></p><button class="p" id="clientSubmit">Entrar</button><button type="button" class="client-toggle" id="clientToggle">Criar conta</button><button type="button" id="clientClose">Fechar</button></form></div>
 <div id="adm"><div class="ab"><h2>Gestão · Country Pub <span class="admin-badge">Administração</span></h2><div><button id="ax">Ver site</button> <button id="ao">Sair</button></div></div><div class="wrap"><div class="kp" id="kp"></div><div class="tabs" id="tb"></div><div id="tv"></div></div></div>
@@ -366,8 +360,6 @@ function openA(){load();$("adm").classList.add("on");document.body.style.overflo
 function closeA(){$("adm").classList.remove("on");document.body.style.overflow=""}
 function openL(){$("le").textContent="";$("lf").reset();$("lm").classList.add("on");$("lu").focus()}
 function closeL(){$("lm").classList.remove("on")}
-function openEntry(){$("entryModal").classList.add("on")}
-function closeEntry(){$("entryModal").classList.remove("on")}
 function closeClient(){$("clm").classList.remove("on")}
 var clientRegister=false;
 function currentClient(){try{return JSON.parse(localStorage.getItem("cp_customer_session")||"null")}catch(e){localStorage.removeItem("cp_customer_session");return null}}
@@ -375,10 +367,7 @@ function updateClientModal(){var client=currentClient(),fields=$("clientFields")
 function openClient(){$("clientError").textContent="";$("clf").reset();clientRegister=false;$("clientName").hidden=true;$("clientName").required=false;$("clt").textContent="Acesse sua conta";$("clientSubmit").textContent="Entrar";$("clientToggle").textContent="Criar conta";updateClientModal();$("clm").classList.add("on");if(!currentClient())$("clientEmail").focus()}
 function randomSalt(){var bytes=new Uint8Array(16);crypto.getRandomValues(bytes);return Array.from(bytes).map(function(x){return x.toString(16).padStart(2,"0")}).join("")}
 function hashPassword(password,salt){var saltBytes=new Uint8Array(salt.match(/.{2}/g).map(function(x){return parseInt(x,16)}));return crypto.subtle.importKey("raw",new TextEncoder().encode(password),"PBKDF2",false,["deriveBits"]).then(function(key){return crypto.subtle.deriveBits({name:"PBKDF2",salt:saltBytes,iterations:120000,hash:"SHA-256"},key,256)}).then(function(bits){return Array.from(new Uint8Array(bits)).map(function(x){return x.toString(16).padStart(2,"0")}).join("")})}
-$("loginLink").addEventListener("click",function(e){e.preventDefault();openEntry()});
-$("entryCustomer").addEventListener("click",function(){closeEntry();openClient()});
-$("entryAdmin").addEventListener("click",function(){closeEntry();openL()});
-$("entryClose").addEventListener("click",closeEntry);
+$("loginLink").addEventListener("click",function(e){e.preventDefault();openL()});
 $("lc").addEventListener("click",closeL);
 $("clientClose").addEventListener("click",closeClient);
 $("clientToggle").addEventListener("click",function(){clientRegister=!clientRegister;$("clientError").textContent="";$("clientName").hidden=!clientRegister;$("clientName").required=clientRegister;$("clt").textContent=clientRegister?"Criar conta":"Acesse sua conta";$("clientSubmit").textContent=clientRegister?"Criar conta":"Entrar";$("clientToggle").textContent=clientRegister?"Já tenho uma conta":"Criar conta"});
@@ -396,7 +385,7 @@ localStorage.setItem("cp_customer_session",JSON.stringify({email:existing.email,
 });
 updateClientModal();
 $("ax").addEventListener("click",closeA);$("ao").addEventListener("click",function(){localStorage.removeItem("cp_admin_session");closeA()});
-document.addEventListener("keydown",function(e){if(e.key=="Escape"){closeEntry();closeL();closeClient()}});
+document.addEventListener("keydown",function(e){if(e.key=="Escape"){closeL();closeClient()}});
 $("lf").addEventListener("submit",function(e){e.preventDefault();var email=$("lu").value.trim(),password=$("lp").value;if(/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)&&/^\d{8}$/.test(password)){role="a";if($("lr").checked)localStorage.setItem("cp_admin_session",JSON.stringify({u:email,r:"a"}));else localStorage.removeItem("cp_admin_session");closeL();openA()}else $("le").textContent="Informe um e-mail válido e uma senha com exatamente 8 dígitos.";});
 if(localStorage.getItem("cp_admin_session")){try{var session=JSON.parse(localStorage.getItem("cp_admin_session"));if(session&&session.r=="a"&&/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(session.u))openA();else localStorage.removeItem("cp_admin_session")}catch(e){localStorage.removeItem("cp_admin_session")}}
 })();
