@@ -228,7 +228,7 @@ footer .cols>.footer-store-info{grid-column:1;display:grid;justify-items:center;
 
 <div class="footer-store-info"><span>Aberto de terça a domingo</span><span>A partir das 19:00</span><span>Centro • Santa Cecília – SC</span></div></div><div class="fine">© 2026 <span data-brand>Country Pub</span> · Desenvolvido por DoMatech · Contato: <a href="mailto:domatech.dev@gmail.com">domatech.dev@gmail.com</a> · Produtos para maiores de 18 anos.</div></div></footer>
 <div id="lm" role="dialog" aria-modal="true" aria-labelledby="lt"><form class="lm" id="lf"><h2 id="lt">Acesso administrativo</h2><input id="lu" type="email" placeholder="E-mail administrativo" autocomplete="username" aria-label="E-mail administrativo" required><input id="lp" type="password" placeholder="Senha" autocomplete="current-password" aria-label="Senha com 8 dígitos" required><label class="remember-row"><input id="lr" type="checkbox"> Manter acesso neste navegador</label><p class="err" id="le" role="alert"></p><button class="p">Entrar no painel</button><button type="button" id="lc">Cancelar</button></form></div>
-<div id="clm" role="dialog" aria-modal="true" aria-labelledby="clt"><form class="lm" id="clf"><h2 id="clt">Acesse sua conta</h2><p class="login-help">Entre ou crie sua conta de demonstração neste navegador.</p><div id="clientSession" hidden><p class="client-session" id="clientSessionText"></p><button type="button" id="clientLogout">Sair da conta</button></div><div id="clientFields"><input id="clientName" name="name" placeholder="Seu nome" autocomplete="name" aria-label="Seu nome" hidden><input id="clientEmail" name="email" type="email" placeholder="E-mail" autocomplete="email" aria-label="E-mail" required><input id="clientPassword" name="password" type="password" minlength="8" placeholder="Senha (mínimo 8 caracteres)" autocomplete="current-password" aria-label="Senha" required></div><p class="err" id="clientError" role="alert"></p><button class="p" id="clientSubmit">Entrar</button><button type="button" class="client-toggle" id="clientToggle">Criar conta</button><button type="button" id="clientClose">Fechar</button></form></div>
+<div id="clm" role="dialog" aria-modal="true" aria-labelledby="clt"><form class="lm" id="clf"><h2 id="clt">Acesse sua conta</h2><p class="login-help">Entre ou crie sua conta para acompanhar seus pedidos.</p><div id="clientSession" hidden><p class="client-session" id="clientSessionText"></p><button type="button" id="clientLogout">Sair da conta</button></div><div id="clientFields"><input id="clientName" name="name" placeholder="Seu nome" autocomplete="name" aria-label="Seu nome" hidden><input id="clientEmail" name="email" type="email" placeholder="E-mail" autocomplete="email" aria-label="E-mail" required><input id="clientPassword" name="password" type="password" minlength="8" placeholder="Senha (mínimo 8 caracteres)" autocomplete="current-password" aria-label="Senha" required></div><p class="err" id="clientError" role="alert"></p><button class="p" id="clientSubmit">Entrar</button><button type="button" class="client-toggle" id="clientToggle">Criar conta</button><button type="button" id="adminAccess">Acesso administrativo</button><button type="button" id="clientClose">Fechar</button></form></div>
 <div id="adm"><div class="ab"><h2>Gestão · Country Pub <span class="admin-badge">Administração</span></h2><div><button id="ax">Ver site</button> <button id="ao">Sair</button></div></div><div class="wrap"><div class="kp" id="kp"></div><div class="tabs" id="tb"></div><div id="tv"></div></div></div>
 <div class="cart-drawer" id="cartDrawer" role="dialog" aria-modal="true" aria-labelledby="cartTitle">
 <button class="cart-backdrop" id="cartBackdrop" aria-label="Fechar carrinho"></button>
@@ -251,6 +251,7 @@ footer .cols>.footer-store-info{grid-column:1;display:grid;justify-items:center;
 <label id="deliveryReferenceLabel" hidden>Complemento / referência (opcional)<input name="reference" placeholder="Apartamento, casa, ponto de referência" disabled></label>
 <label>Observações<textarea name="notes" rows="3" style="resize:vertical;padding:12px;border:1px solid var(--line);border-radius:8px;background:var(--bg);color:var(--ink);font:inherit"></textarea></label>
 <label>Forma de pagamento<select name="payment" required><option>Pix</option><option>Dinheiro</option><option>Cartão</option></select></label>
+<p class="err" id="checkoutError" role="alert"></p>
 <button class="btn checkout-submit" type="submit">Finalizar compra</button>
 </form>
 </div>
@@ -278,21 +279,25 @@ var productImages={
 "Vaporizador portátil":{url:"https://live.staticflickr.com/7418/10999583433_4aa136aa93_b.jpg",source:"https://www.flickr.com/photos/87735223@N02/10999583433",creator:"lindsay-fox",license:"CC BY 2.0",licenseUrl:"https://creativecommons.org/licenses/by/2.0/"}
 };
 var PRODUCTS_KEY="cp_site_products";
+var firebaseReady=import("./firebase-admin-login.js");
+window.countryPubFirebaseReady=firebaseReady;
 function money(value){return Number(value).toLocaleString("pt-BR",{style:"currency",currency:"BRL"})}
+function cacheProducts(products){try{localStorage.setItem(PRODUCTS_KEY,JSON.stringify(products))}catch(error){console.warn("Could not cache catalog locally",error)}}
 function escapeHtml(value){return String(value).replace(/[&<>"']/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]})}
 function productPrice(value){return Number(String(value).replace("R$ ","").replace(/\./g,"").replace(",", "."))}
 function defaults(){return P1.map(function(p){return p.concat("g1")}).concat(P2.map(function(p){return p.concat("g2")})).concat(P3.map(function(p){return p.concat("g3")})).map(function(p,i){return{id:"demo-"+i,name:p[0],oldPrice:p[1]?productPrice(p[1]):0,price:productPrice(p[2]),tag:p[3],icon:p[4],section:p[5]}})}
 function loadProducts(){try{var saved=JSON.parse(localStorage.getItem(PRODUCTS_KEY));if(Array.isArray(saved))return saved.filter(function(p){return p&&p.id&&p.name&&Number.isFinite(+p.price)})}catch(e){}return defaults()}
 var siteProducts=loadProducts(),allProducts=siteProducts,cart=[];
 function renderStoreProducts(){allProducts=siteProducts;["g1","g2","g3"].forEach(function(id){var list=siteProducts.filter(function(p){return p.section==id});document.getElementById(id).innerHTML=list.map(function(p){var media=p.image?{url:p.image}:productImages[p.name],photo=media?'<div class="ph" role="img" aria-label="Imagem ilustrativa de '+escapeHtml(p.name)+'"><img class="product-photo" src="'+escapeHtml(media.url)+'" alt="" loading="lazy"></div>':'<div class="ph" aria-hidden="true"></div>',credit=media&&media.creator?'<small class="photo-credit">Imagem ilustrativa · <a href="'+escapeHtml(media.source)+'" target="_blank" rel="noopener noreferrer">'+(media.title?escapeHtml(media.title)+' — ':'')+'Foto: '+escapeHtml(media.creator)+'</a> · <a href="'+escapeHtml(media.licenseUrl)+'" target="_blank" rel="noopener noreferrer">'+escapeHtml(media.license)+'</a></small>':'';return '<div class="card"><span class="tag">'+escapeHtml(p.tag||"Novo")+'</span>'+photo+credit+'<h3>'+escapeHtml(p.name)+'</h3>'+(p.oldPrice?'<span class="old">'+money(p.oldPrice)+'</span>':'')+'<span class="price">'+money(p.price)+'</span><small>Consulte disponibilidade</small><button>Comprar</button></div>'}).join("")});document.querySelectorAll(".product-photo").forEach(function(img){img.addEventListener("error",function(){img.hidden=true})})}
-window.saveSiteProduct=function(product){var idx=siteProducts.findIndex(function(p){return p.id==product.id});if(idx<0)siteProducts.push(product);else siteProducts[idx]=product;localStorage.setItem(PRODUCTS_KEY,JSON.stringify(siteProducts));renderStoreProducts()};
-window.removeSiteProduct=function(id){siteProducts=siteProducts.filter(function(p){return p.id!=id});localStorage.setItem(PRODUCTS_KEY,JSON.stringify(siteProducts));renderStoreProducts()};
+window.saveSiteProduct=function(product,stock){var next=siteProducts.slice(),idx=next.findIndex(function(p){return p.id==product.id});if(idx<0)next.push(product);else next[idx]=product;return firebaseReady.then(function(api){return api.saveCatalogAndInventory(next,stock)}).then(function(){siteProducts=next;cacheProducts(siteProducts);renderStoreProducts()})};
+window.removeSiteProduct=function(id,stock){var next=siteProducts.filter(function(p){return p.id!=id});return firebaseReady.then(function(api){return api.saveCatalogAndInventory(next,stock)}).then(function(){siteProducts=next;cacheProducts(siteProducts);renderStoreProducts()})};
 window.getSiteProducts=function(){return siteProducts.slice()};
 renderStoreProducts();
+firebaseReady.then(function(api){return api.loadCatalog(siteProducts)}).then(function(products){siteProducts=products;cacheProducts(siteProducts);renderStoreProducts()}).catch(function(error){console.error("Firebase catalog load failed",error);toast("Não foi possível carregar o catálogo salvo.")});
 try{cart=JSON.parse(localStorage.getItem("cp_cart"))||[]}catch(e){cart=[]}
 allProducts=siteProducts;
 function cartCount(){return cart.reduce(function(n,item){return n+item.q},0)}
-function cartSave(){localStorage.setItem("cp_cart",JSON.stringify(cart));document.getElementById("n").textContent=cartCount();renderCart()}
+function cartSave(){try{localStorage.setItem("cp_cart",JSON.stringify(cart))}catch(error){console.warn("Could not cache cart locally",error)}document.getElementById("n").textContent=cartCount();renderCart()}
 function toast(message){var el=document.getElementById("toast");el.textContent=message;el.classList.add("on");clearTimeout(toast.timer);toast.timer=setTimeout(function(){el.classList.remove("on")},2200)}
 function addToCart(name){var product=allProducts.filter(function(p){return p.name==name})[0];if(!product)return;var item=cart.filter(function(x){return x.name==name})[0];if(item)item.q++;else cart.push({name:name,price:+product.price,q:1,icon:product.icon});cartSave();toast(name+" adicionado ao carrinho")}
 function renderCart(){var items=document.getElementById("cartItems");if(!cart.length){items.innerHTML='<div class="empty-cart">Seu carrinho está vazio.</div>'}else{items.innerHTML=cart.map(function(item,i){return '<div class="cart-item"><div><strong>'+item.icon+' '+item.name+'</strong><small>'+item.price.toLocaleString("pt-BR",{style:"currency",currency:"BRL"})+' cada</small></div><div class="qty"><button data-cart-q="-1" data-cart-i="'+i+'" aria-label="Diminuir">−</button><strong>'+item.q+'</strong><button data-cart-q="1" data-cart-i="'+i+'" aria-label="Aumentar">+</button></div></div>'}).join("")}var total=cart.reduce(function(n,item){return n+item.price*item.q},0);document.getElementById("cartTotal").textContent=total.toLocaleString("pt-BR",{style:"currency",currency:"BRL"});}
@@ -302,20 +307,26 @@ document.addEventListener("click",function(e){var buy=e.target.closest(".card bu
 document.querySelector(".cart").addEventListener("click",openCart);
 document.getElementById("cartClose").addEventListener("click",closeCart);
 document.getElementById("cartBackdrop").addEventListener("click",closeCart);
-document.getElementById("checkoutOpen").addEventListener("click",function(){if(!cart.length){toast("Adicione um produto antes de finalizar");return}closeCart();document.getElementById("checkoutModal").classList.add("on");document.body.style.overflow="hidden"});
+document.getElementById("checkoutOpen").addEventListener("click",async function(){if(!cart.length){toast("Adicione um produto antes de finalizar");return}try{var api=await firebaseReady;if(!api.getCurrentUser()){closeCart();window.openClientAccount();toast("Entre na sua conta para finalizar o pedido.");return}closeCart();document.getElementById("checkoutError").textContent="";document.getElementById("checkoutModal").classList.add("on");document.body.style.overflow="hidden"}catch(error){console.error("Firebase authentication unavailable",error);toast("Não foi possível verificar sua conta. Tente novamente.")}});
 function closeCheckout(){document.getElementById("checkoutModal").classList.remove("on");document.body.style.overflow=""}
 function syncDeliveryFields(){var delivery=document.getElementById("deliveryMethod").value=="Entrega local",address=document.getElementById("deliveryAddress"),addressLabel=document.getElementById("deliveryAddressLabel"),reference=document.querySelector('#checkoutForm [name="reference"]'),referenceLabel=document.getElementById("deliveryReferenceLabel");addressLabel.hidden=!delivery;address.required=delivery;address.disabled=!delivery;referenceLabel.hidden=!delivery;reference.disabled=!delivery;if(!delivery){address.value="";reference.value=""}}
 document.getElementById("deliveryMethod").addEventListener("change",syncDeliveryFields);
 syncDeliveryFields();
 document.getElementById("checkoutClose").addEventListener("click",closeCheckout);
 document.getElementById("checkoutBackdrop").addEventListener("click",closeCheckout);
-document.getElementById("checkoutForm").addEventListener("submit",function(e){
+document.getElementById("checkoutForm").addEventListener("submit",async function(e){
 e.preventDefault();
-var f=new FormData(e.target),total=cart.reduce(function(n,item){return n+item.price*item.q},0);
-var orders=JSON.parse(localStorage.getItem("cp_orders")||"[]");
-orders.unshift({id:"CP-"+Date.now().toString().slice(-7),date:new Date().toLocaleString("pt-BR"),customer:f.get("name"),phone:f.get("phone"),delivery:f.get("delivery"),address:f.get("address")||"",reference:f.get("reference")||"",payment:f.get("payment"),notes:f.get("notes"),items:cart.map(function(x){return {name:x.name,q:x.q,price:x.price}}),total:total,status:"Novo"});
-localStorage.setItem("cp_orders",JSON.stringify(orders));
+var f=new FormData(e.target),button=e.target.querySelector('button[type="submit"]');
+document.getElementById("checkoutError").textContent="";
+if(cart.length>25){document.getElementById("checkoutError").textContent="O pedido pode ter no máximo 25 produtos diferentes.";return}
+button.disabled=true;
+try{
+var api=await firebaseReady;
+if(!api.getCurrentUser()){closeCheckout();window.openClientAccount();document.getElementById("clientError").textContent="Entre na sua conta para finalizar o pedido.";return}
+await api.placeOrder({customer:String(f.get("name")).trim(),phone:String(f.get("phone")).trim(),delivery:f.get("delivery"),address:f.get("address")||"",reference:f.get("reference")||"",payment:f.get("payment"),notes:f.get("notes")||"",items:cart.map(function(x){return {name:x.name,q:x.q,price:x.price}})});
 cart=[];cartSave();e.target.reset();syncDeliveryFields();closeCheckout();toast("Pedido registrado com sucesso!");
+}catch(error){console.error("Could not save order to Firestore",error);document.getElementById("checkoutError").textContent="Não foi possível salvar seu pedido. Verifique sua conexão e tente novamente."}
+finally{button.disabled=false}
 });
 var searchForm=document.querySelector(".search");
 searchForm.addEventListener("submit",function(e){e.preventDefault();var q=e.target.querySelector("input").value.trim().toLowerCase();document.querySelectorAll(".card").forEach(function(card){card.style.display=card.querySelector("h3").textContent.toLowerCase().includes(q)?"flex":"none"});document.getElementById("ofertas").scrollIntoView({behavior:"smooth"})});
@@ -324,7 +335,7 @@ cartSave();
 </script>
 <script>
 (function(){
-var K="cp_admin",D,tab="v",role="a";
+var K="cp_admin",D,tab="v",role="a",orders=[],clientUser=null,openingAdmin=null;
 var $=function(i){return document.getElementById(i)};
 var fmt=function(v){return v.toLocaleString("pt-BR",{style:"currency",currency:"BRL"})};
 var esc=function(s){return String(s).replace(/[&<>"]/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]})};
@@ -347,77 +358,66 @@ if(tab=="d"){s='<form class="f" id="fd"><input name="c" placeholder="Cliente" re
 if(tab=="c"){s='<form class="f" id="fc"><select name="k" aria-label="Tipo"><option value="in">Entrada</option><option value="out">Saída</option></select><input name="s" placeholder="Descrição" required><input name="v" type="number" min="0.01" step="0.01" placeholder="Valor (R$)" required><button class="p">Lançar</button></form>'+tbl(["Data","Tipo","Descrição","Valor"],D.cash.map(function(x){return '<tr><td>'+x.d+'</td><td class="'+x.k+'">'+(x.k=="in"?"Entrada":"Saída")+'</td><td>'+esc(x.s)+'</td><td class="'+x.k+'">'+(x.k=="in"?"+":"-")+fmt(x.v)+'</td></tr>'}).join(""))}
 if(tab=="f"){var fm={};D.sales.forEach(function(x){fm[x.m]=(fm[x.m]||0)+x.t});
 s='<form class="f" id="fb"><input name="d" placeholder="Conta a pagar (ex.: aluguel)" required><input name="v" type="number" min="0.01" step="0.01" placeholder="Valor (R$)" required><input name="w" type="date" aria-label="Vencimento" required><button class="p">Adicionar conta</button></form>'+tbl(["Conta","Vencimento","Valor","Situação","Ação"],D.bills.map(function(b,i){return '<tr><td>'+esc(b.d)+'</td><td>'+b.w.split("-").reverse().join("/")+'</td><td>'+fmt(b.v)+'</td><td>'+(b.ok?'<span class="in">Paga</span>':'<span class="out">A pagar</span>')+'</td><td>'+(b.ok?'':'<button data-a="pay" data-i="'+i+'">Pagar</button>')+'</td></tr>'}).join(""))+tbl(["Vendas por pagamento","Total"],["Pix","Dinheiro","Cartão","Fiado"].map(function(m){return '<tr><td>'+m+'</td><td>'+fmt(fm[m]||0)+'</td></tr>'}).join(""))}
-if(tab=="o"){var orders=JSON.parse(localStorage.getItem("cp_orders")||"[]");var rows=orders.map(function(o,i){var items=o.items.map(function(x){return esc(x.q+"× "+x.name)}).join("<br>");return '<tr><td>'+esc(o.id)+'</td><td>'+esc(o.date)+'</td><td>'+esc(o.customer)+'</td><td>'+esc(o.phone)+'</td><td>'+items+'</td><td>'+fmt(o.total)+'</td><td>'+esc(o.delivery)+'</td><td>'+esc(o.address||"-")+'</td><td>'+esc(o.reference||"-")+'</td><td>'+esc(o.payment)+'</td><td><span class="'+(o.status=="Novo"?"out":"in")+'">'+esc(o.status)+'</span></td><td><button data-a="ord" data-i="'+i+'">'+(o.status=="Novo"?"Concluir":"Reabrir")+'</button></td></tr>'}).join("");s='<div class="f"><button class="p" data-a="clrorders">Limpar pedidos de teste</button></div>'+tbl(["Pedido","Data","Cliente","Contato","Itens","Total","Entrega","Endereço","Referência","Pagamento","Situação","Ação"],rows)}
+if(tab=="o"){var rows=orders.map(function(o,i){var items=o.items.map(function(x){return esc(x.q+"× "+x.name)}).join("<br>");return '<tr><td>'+esc(o.id)+'</td><td>'+esc(o.date)+'</td><td>'+esc(o.customer)+'</td><td>'+esc(o.phone)+'</td><td>'+items+'</td><td>'+fmt(o.total)+'</td><td>'+esc(o.delivery)+'</td><td>'+esc(o.address||"-")+'</td><td>'+esc(o.reference||"-")+'</td><td>'+esc(o.payment)+'</td><td><span class="'+(o.status=="Novo"?"out":"in")+'">'+esc(o.status)+'</span></td><td><button data-a="ord" data-i="'+i+'">'+(o.status=="Novo"?"Concluir":"Reabrir")+'</button></td></tr>'}).join("");s=tbl(["Pedido","Data","Cliente","Contato","Itens","Total","Entrega","Endereço","Referência","Pagamento","Situação","Ação"],rows)}
 $("tv").innerHTML=s}
-$("tv").addEventListener("submit",function(e){e.preventDefault();var f=e.target,id=f.id;
-if(id=="fv"){var it=D.stock[+f.p.value],q=+f.q.value,m=f.m.value,c=f.c.value.trim();if(!it)return;if(q>it.q){alert("Estoque insuficiente: restam "+it.q+".");return}if(m=="Fiado"&&!c){alert("Informe o cliente para venda fiado.");return}
-var t=q*it.p,ds="Venda: "+it.n+" x"+q;it.q-=q;D.sales.unshift({d:now(),n:it.n,q:q,t:t,c:c,m:m});if(m=="Fiado")D.debts.unshift({c:c,v:t,d:ds,ok:0});else D.cash.unshift({d:now(),k:"in",s:ds,v:t})}
-if(id=="fe"){var n=f.n.value.trim(),q2=+f.q.value,p=+f.p.value,x=D.stock.filter(function(y){return y.n.toLowerCase()==n.toLowerCase()})[0];if(x){x.q=q2;x.p=p}else D.stock.push({n:n,q:q2,p:p})}
-if(id=="fp"){var formData=new FormData(f),name=String(formData.get("n")).trim(),price=+formData.get("p"),oldPrice=+formData.get("old")||0,quantity=+formData.get("q"),productId=String(formData.get("productId")||"");var products=window.getSiteProducts(),duplicate=products.some(function(p){return p.id!=productId&&p.name.toLowerCase()==name.toLowerCase()});if(duplicate){alert("Já existe um produto com esse nome no site.");return}var product={id:productId||"product-"+Date.now(),name:name,price:price,oldPrice:oldPrice,tag:String(formData.get("tag")),section:String(formData.get("section")),icon:String(formData.get("icon")||"📦"),image:String(formData.get("image")||"").trim()};try{window.saveSiteProduct(product);var oldName=String(formData.get("previousName")||name),stockItem=D.stock.filter(function(y){return y.n.toLowerCase()==oldName.toLowerCase()})[0];if(stockItem){stockItem.n=name;stockItem.q=quantity;stockItem.p=price}else D.stock.push({n:name,q:quantity,p:price});save();f.reset();view()}catch(err){alert("Não foi possível salvar o produto neste navegador. Tente novamente.")}return}
+$("tv").addEventListener("submit",async function(e){e.preventDefault();var f=e.target,id=f.id;
+if(id=="fv"){var index=+f.p.value,it=D.stock[index],q=+f.q.value,m=f.m.value,c=f.c.value.trim();if(!it)return;if(q>it.q){alert("Estoque insuficiente: restam "+it.q+".");return}if(m=="Fiado"&&!c){alert("Informe o cliente para venda fiado.");return}
+var t=q*it.p,ds="Venda: "+it.n+" x"+q,nextStock=D.stock.map(function(x){return Object.assign({},x)});nextStock[index].q-=q;try{await(await window.countryPubFirebaseReady).saveInventory(nextStock);D.stock=nextStock}catch(error){console.error("Could not save inventory after sale",error);alert("A venda não foi registrada porque não foi possível salvar o estoque no Firebase.");return}D.sales.unshift({d:now(),n:it.n,q:q,t:t,c:c,m:m});if(m=="Fiado")D.debts.unshift({c:c,v:t,d:ds,ok:0});else D.cash.unshift({d:now(),k:"in",s:ds,v:t})}
+if(id=="fe"){var n=f.n.value.trim(),q2=+f.q.value,p=+f.p.value,nextStock=D.stock.map(function(y){return Object.assign({},y)}),x=nextStock.filter(function(y){return y.n.toLowerCase()==n.toLowerCase()})[0];if(x){x.q=q2;x.p=p}else nextStock.push({n:n,q:q2,p:p});try{await(await window.countryPubFirebaseReady).saveInventory(nextStock);D.stock=nextStock}catch(error){console.error("Could not save inventory",error);alert("Não foi possível salvar o estoque no Firebase. Tente novamente.");return}}
+if(id=="fp"){var formData=new FormData(f),name=String(formData.get("n")).trim(),price=+formData.get("p"),oldPrice=+formData.get("old")||0,quantity=+formData.get("q"),productId=String(formData.get("productId")||"");var products=window.getSiteProducts(),duplicate=products.some(function(p){return p.id!=productId&&p.name.toLowerCase()==name.toLowerCase()});if(duplicate){alert("Já existe um produto com esse nome no site.");return}var product={id:productId||"product-"+Date.now(),name:name,price:price,oldPrice:oldPrice,tag:String(formData.get("tag")),section:String(formData.get("section")),icon:String(formData.get("icon")||"📦"),image:String(formData.get("image")||"").trim()},oldName=String(formData.get("previousName")||name),nextStock=D.stock.map(function(y){return Object.assign({},y)}),stockItem=nextStock.filter(function(y){return y.n.toLowerCase()==oldName.toLowerCase()})[0];if(stockItem){stockItem.n=name;stockItem.q=quantity;stockItem.p=price}else nextStock.push({n:name,q:quantity,p:price});try{await window.saveSiteProduct(product,nextStock);D.stock=nextStock;save();f.reset();view()}catch(error){console.error("Could not save product and inventory",error);alert("Não foi possível salvar o produto e o estoque no Firebase. Tente novamente.")}return}
 if(id=="fd")D.debts.unshift({c:f.c.value.trim(),v:+f.v.value,d:f.d.value.trim(),ok:0});
 if(id=="fc")D.cash.unshift({d:now(),k:f.k.value,s:f.s.value.trim(),v:+f.v.value});
 if(id=="fb")D.bills.unshift({d:f.d.value.trim(),v:+f.v.value,w:f.w.value,ok:0});
 save();view()});
-$("adm").addEventListener("click",function(e){if(e.target.closest("#cancelProduct")){view();return}var b=e.target.closest("button");if(!b)return;
+$("adm").addEventListener("click",async function(e){if(e.target.closest("#cancelProduct")){view();return}var b=e.target.closest("button");if(!b)return;
 if(b.dataset.t){tab=b.dataset.t;view();return}
 var i=+b.dataset.i,a=b.dataset.a;
 if(a=="editProduct"){var product=window.getSiteProducts()[i],form=$("fp");form.elements.namedItem("productId").value=product.id;form.elements.namedItem("previousName").value=product.name;form.elements.namedItem("n").value=product.name;form.elements.namedItem("p").value=product.price;form.elements.namedItem("old").value=product.oldPrice||"";form.elements.namedItem("tag").value=product.tag||"Novo";form.elements.namedItem("section").value=product.section||"g2";form.elements.namedItem("icon").value=product.icon||"📦";form.elements.namedItem("image").value=product.image||"";var stock=D.stock.filter(function(x){return x.n.toLowerCase()==product.name.toLowerCase()})[0];form.elements.namedItem("q").value=stock?stock.q:0;form.querySelector('button[type="submit"],button:not([type])').textContent="Salvar alterações";$("cancelProduct").hidden=false;form.elements.namedItem("n").focus();return}
-if(a=="removeProduct"){var products=window.getSiteProducts();if(products[i]&&confirm("Remover "+products[i].name+" da loja dos clientes?")){window.removeSiteProduct(products[i].id);save();view()}return}
-if(a=="rep"){var q=parseInt(prompt("Quantas unidades de "+D.stock[i].n+" entraram?"),10);if(q>0)D.stock[i].q+=q}
-if(a=="rm"&&confirm("Remover "+D.stock[i].n+" do estoque?"))D.stock.splice(i,1);
+if(a=="removeProduct"){var products=window.getSiteProducts();if(products[i]&&confirm("Remover "+products[i].name+" da loja dos clientes?")){try{await window.removeSiteProduct(products[i].id,D.stock);save();view()}catch(error){console.error("Could not remove product from Firestore",error);alert("Não foi possível remover o produto do Firebase. Tente novamente.")}}return}
+if(a=="rep"){if(!D.stock[i])return;var q=parseInt(prompt("Quantas unidades de "+D.stock[i].n+" entraram?"),10);if(q>0){var nextStock=D.stock.map(function(x){return Object.assign({},x)});nextStock[i].q+=q;try{await(await window.countryPubFirebaseReady).saveInventory(nextStock);D.stock=nextStock;save();view()}catch(error){console.error("Could not update inventory in Firestore",error);alert("Não foi possível salvar o estoque no Firebase. Tente novamente.")}}return}
+if(a=="rm"){if(!D.stock[i]||!confirm("Remover "+D.stock[i].n+" do estoque?"))return;var nextStock=D.stock.filter(function(_,index){return index!=i});try{await(await window.countryPubFirebaseReady).saveInventory(nextStock);D.stock=nextStock;save();view()}catch(error){console.error("Could not remove inventory item from Firestore",error);alert("Não foi possível salvar o estoque no Firebase. Tente novamente.")}return}
 if(a=="rec"){var d=D.debts[i];d.ok=1;D.cash.unshift({d:now(),k:"in",s:"Recebido de "+d.c,v:d.v})}
 if(a=="pay"){var bl=D.bills[i];bl.ok=1;D.cash.unshift({d:now(),k:"out",s:"Pago: "+bl.d,v:bl.v})}
-if(a=="ord"){var orders=JSON.parse(localStorage.getItem("cp_orders")||"[]");orders[i].status=orders[i].status=="Novo"?"Concluído":"Novo";localStorage.setItem("cp_orders",JSON.stringify(orders))}
-if(a=="clrorders"&&confirm("Limpar todos os pedidos de teste?"))localStorage.removeItem("cp_orders");
+if(a=="ord"&&orders[i]){var nextStatus=orders[i].status=="Novo"?"Concluído":"Novo";try{await(await window.countryPubFirebaseReady).setOrderStatus(orders[i].id,nextStatus);orders[i].status=nextStatus;view()}catch(error){console.error("Could not update order status in Firestore",error);alert("Não foi possível atualizar o pedido no Firebase. Tente novamente.")}return}
 if(a){save();view()}});
-function openA(){load();$("adm").classList.add("on");document.body.style.overflow="hidden";tab="v";view()}
+function openA(){if($("adm").classList.contains("on"))return Promise.resolve();if(openingAdmin)return openingAdmin;openingAdmin=(async function(){load();var api=await window.countryPubFirebaseReady;if(!api.isAdmin(api.getCurrentUser()))throw new Error("A conta administrativa não está verificada ou autorizada.");var data=await Promise.all([api.loadInventory(D.stock),api.loadOrders()]);D.stock=data[0];orders=data[1];$("adm").classList.add("on");document.body.style.overflow="hidden";tab="v";view()})().finally(function(){openingAdmin=null});return openingAdmin}
 function closeA(){$("adm").classList.remove("on");document.body.style.overflow=""}
 function openL(){$("le").textContent="";$("lf").reset();$("lm").classList.add("on");$("lu").focus()}
 function closeL(){$("lm").classList.remove("on")}
 function closeClient(){$("clm").classList.remove("on")}
 var clientRegister=false;
-function currentClient(){try{return JSON.parse(localStorage.getItem("cp_customer_session")||"null")}catch(e){localStorage.removeItem("cp_customer_session");return null}}
-function updateClientModal(){var client=currentClient(),fields=$("clientFields"),session=$("clientSession");$("loginLink").textContent=client?"Minha conta":"Entrar";session.hidden=!client;fields.hidden=!!client;$("clientSubmit").hidden=!!client;$("clientToggle").hidden=!!client;if(client)$("clientSessionText").textContent="Olá, "+client.name+" ("+client.email+")"}
+function currentClient(){return clientUser}
+function updateClientModal(user){if(arguments.length)clientUser=user;var client=currentClient(),fields=$("clientFields"),session=$("clientSession");$("loginLink").textContent=client?"Minha conta":"Entrar";session.hidden=!client;fields.hidden=!!client;$("clientSubmit").hidden=!!client;$("clientToggle").hidden=!!client;if(client)$("clientSessionText").textContent="Olá, "+(client.displayName||client.email)+" ("+client.email+")"}
 function openClient(){$("clientError").textContent="";$("clf").reset();clientRegister=false;$("clientName").hidden=true;$("clientName").required=false;$("clt").textContent="Acesse sua conta";$("clientSubmit").textContent="Entrar";$("clientToggle").textContent="Criar conta";updateClientModal();$("clm").classList.add("on");if(!currentClient())$("clientEmail").focus()}
-function randomSalt(){var bytes=new Uint8Array(16);crypto.getRandomValues(bytes);return Array.from(bytes).map(function(x){return x.toString(16).padStart(2,"0")}).join("")}
-function hashPassword(password,salt){var saltBytes=new Uint8Array(salt.match(/.{2}/g).map(function(x){return parseInt(x,16)}));return crypto.subtle.importKey("raw",new TextEncoder().encode(password),"PBKDF2",false,["deriveBits"]).then(function(key){return crypto.subtle.deriveBits({name:"PBKDF2",salt:saltBytes,iterations:120000,hash:"SHA-256"},key,256)}).then(function(bits){return Array.from(new Uint8Array(bits)).map(function(x){return x.toString(16).padStart(2,"0")}).join("")})}
-$("loginLink").addEventListener("click",function(e){e.preventDefault();openL()});
+window.openClientAccount=openClient;
+function authErrorMessage(error){var messages={"auth/email-already-in-use":"Já existe uma conta com este e-mail.","auth/invalid-email":"Informe um e-mail válido.","auth/weak-password":"A senha precisa ter pelo menos 8 caracteres.","auth/invalid-credential":"E-mail ou senha incorretos.","auth/wrong-password":"E-mail ou senha incorretos.","auth/user-not-found":"E-mail ou senha incorretos.","auth/too-many-requests":"Muitas tentativas. Aguarde e tente novamente.","auth/network-request-failed":"Sem conexão com o Firebase. Verifique a internet e tente novamente."};return messages[error.code]||error.message||"Não foi possível autenticar. Tente novamente."}
+$("loginLink").addEventListener("click",function(e){e.preventDefault();openClient()});
 $("lc").addEventListener("click",closeL);
 $("clientClose").addEventListener("click",closeClient);
+$("adminAccess").addEventListener("click",function(){closeClient();openL()});
 $("clientToggle").addEventListener("click",function(){clientRegister=!clientRegister;$("clientError").textContent="";$("clientName").hidden=!clientRegister;$("clientName").required=clientRegister;$("clt").textContent=clientRegister?"Criar conta":"Acesse sua conta";$("clientSubmit").textContent=clientRegister?"Criar conta":"Entrar";$("clientToggle").textContent=clientRegister?"Já tenho uma conta":"Criar conta"});
-$("clientLogout").addEventListener("click",function(){localStorage.removeItem("cp_customer_session");updateClientModal();$("clientError").textContent="Você saiu da sua conta."});
-$("clf").addEventListener("submit",function(e){e.preventDefault();var email=$("clientEmail").value.trim().toLowerCase(),password=$("clientPassword").value,customers;
-if(!window.crypto||!crypto.subtle){$("clientError").textContent="O login de demonstração precisa ser aberto em localhost ou HTTPS.";return}
-try{customers=JSON.parse(localStorage.getItem("cp_customers")||"[]")}catch(err){$("clientError").textContent="Não foi possível ler as contas salvas neste navegador.";return}
-var existing=customers.filter(function(x){return x.email==email})[0];
-if(clientRegister&&existing){$("clientError").textContent="Já existe uma conta com este e-mail.";return}
-if(!clientRegister&&!existing){$("clientError").textContent="Conta não encontrada. Crie uma conta para continuar.";return}
-$("clientSubmit").disabled=true;$("clientError").textContent="Verificando...";
-var salt=clientRegister?randomSalt():existing.salt;
-hashPassword(password,salt).then(function(hash){if(clientRegister){var client={email:email,name:$("clientName").value.trim(),salt:salt,hash:hash};customers.push(client);localStorage.setItem("cp_customers",JSON.stringify(customers));existing=client}else if(hash!==existing.hash){throw new Error("Senha incorreta")}
-localStorage.setItem("cp_customer_session",JSON.stringify({email:existing.email,name:existing.name}));$("clientError").textContent="";updateClientModal();toast("Bem-vindo, "+existing.name+"!");}).catch(function(err){$("clientError").textContent=err.message=="Senha incorreta"?"E-mail ou senha incorretos.":"Não foi possível salvar a conta neste navegador. Tente novamente."}).then(function(){$("clientSubmit").disabled=false})
+$("clientLogout").addEventListener("click",async function(){try{await(await window.countryPubFirebaseReady).signOut();$("clientError").textContent="Você saiu da sua conta."}catch(error){console.error("Could not sign out customer",error);$("clientError").textContent="Não foi possível sair da sua conta. Tente novamente."}});
+$("clf").addEventListener("submit",async function(e){e.preventDefault();var email=$("clientEmail").value.trim().toLowerCase(),password=$("clientPassword").value,name=$("clientName").value.trim();$("clientSubmit").disabled=true;$("clientError").textContent="Conectando...";
+try{var auth=await window.countryPubFirebaseReady,user;if(clientRegister)user=await auth.createAccount(email,password,name);else user=(await auth.signIn(email,password)).user;$("clientPassword").value="";updateClientModal(user);toast("Bem-vindo, "+(user.displayName||user.email)+"!")}catch(error){console.error("Firebase customer authentication failed",error);$("clientError").textContent=authErrorMessage(error)}finally{$("clientSubmit").disabled=false}
 });
 updateClientModal();
-var adminAuth=import("./firebase-admin-login.js").catch(function(){
-  return null;
-});
+var adminAuth=window.countryPubFirebaseReady;
 adminAuth.then(function(auth){
-  if(!auth)return;
+  auth.watchUser(updateClientModal);
   auth.watchAdmin(function(allowed){
     if(allowed){
       closeL();
-      if(!$("adm").classList.contains("on"))openA();
+      if(!$("adm").classList.contains("on"))openA().catch(function(error){console.error("Could not load admin data",error);alert("Não foi possível carregar os dados do Firebase. Tente novamente.")});
     }else if($("adm").classList.contains("on"))closeA();
   });
-});
+}).catch(function(error){console.error("Firebase module unavailable",error)});
 $("ax").addEventListener("click",closeA);
 $("ao").addEventListener("click",async function(){
   try{
     const auth=await adminAuth;
-    if(!auth)throw new Error();
     await auth.signOutAdmin();
     closeA();
-  }catch(error){alert("Não foi possível sair da conta. Tente novamente.")}
+  }catch(error){console.error("Could not sign out admin",error);alert("Não foi possível sair da conta. Tente novamente.")}
 });
 document.addEventListener("keydown",function(e){if(e.key=="Escape"){closeL();closeClient()}});
 $("lf").addEventListener("submit",async function(e){
@@ -428,12 +428,11 @@ $("lf").addEventListener("submit",async function(e){
   $("le").textContent="Verificando…";
   try{
     const auth=await adminAuth;
-    if(!auth)throw new Error("Não foi possível carregar o Firebase. Abra o site por HTTPS ou localhost e tente novamente.");
     await auth.signInAdmin($("lu").value.trim(),$("lp").value,$("lr").checked);
     $("lp").value="";
     closeL();
-    if(!$("adm").classList.contains("on"))openA();
-  }catch(error){$("le").textContent=error.message}
+    if(!$("adm").classList.contains("on"))await openA();
+  }catch(error){console.error("Firebase admin authentication failed",error);$("le").textContent=error.message||"Não foi possível carregar o Firebase. Abra o site por HTTPS ou localhost e tente novamente."}
   finally{button.disabled=false}
 });
 })();
