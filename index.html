@@ -227,7 +227,7 @@ footer .cols>.footer-store-info{grid-column:1;display:grid;justify-items:center;
 
 
 <div class="footer-store-info"><span>Aberto de terça a domingo</span><span>A partir das 19:00</span><span>Centro • Santa Cecília – SC</span></div></div><div class="fine">© 2026 <span data-brand>Country Pub</span> · Desenvolvido por DoMatech · Contato: <a href="mailto:domatech.dev@gmail.com">domatech.dev@gmail.com</a> · Produtos para maiores de 18 anos.</div></div></footer>
-<div id="lm" role="dialog" aria-modal="true" aria-labelledby="lt"><form class="lm" id="lf"><h2 id="lt">Acesso administrativo</h2><input id="lu" type="email" placeholder="E-mail administrativo" autocomplete="username" aria-label="E-mail administrativo" required><input id="lp" type="password" inputmode="numeric" pattern="[0-9]{8}" maxlength="8" placeholder="Senha com 8 dígitos" autocomplete="current-password" aria-label="Senha com 8 dígitos" required><label class="remember-row"><input id="lr" type="checkbox"> Manter acesso neste navegador</label><p class="err" id="le" role="alert"></p><button class="p">Entrar no painel</button><button type="button" id="lc">Cancelar</button></form></div>
+<div id="lm" role="dialog" aria-modal="true" aria-labelledby="lt"><form class="lm" id="lf"><h2 id="lt">Acesso administrativo</h2><input id="lu" type="email" placeholder="E-mail administrativo" autocomplete="username" aria-label="E-mail administrativo" required><input id="lp" type="password" placeholder="Senha" autocomplete="current-password" aria-label="Senha com 8 dígitos" required><label class="remember-row"><input id="lr" type="checkbox"> Manter acesso neste navegador</label><p class="err" id="le" role="alert"></p><button class="p">Entrar no painel</button><button type="button" id="lc">Cancelar</button></form></div>
 <div id="clm" role="dialog" aria-modal="true" aria-labelledby="clt"><form class="lm" id="clf"><h2 id="clt">Acesse sua conta</h2><p class="login-help">Entre ou crie sua conta de demonstração neste navegador.</p><div id="clientSession" hidden><p class="client-session" id="clientSessionText"></p><button type="button" id="clientLogout">Sair da conta</button></div><div id="clientFields"><input id="clientName" name="name" placeholder="Seu nome" autocomplete="name" aria-label="Seu nome" hidden><input id="clientEmail" name="email" type="email" placeholder="E-mail" autocomplete="email" aria-label="E-mail" required><input id="clientPassword" name="password" type="password" minlength="8" placeholder="Senha (mínimo 8 caracteres)" autocomplete="current-password" aria-label="Senha" required></div><p class="err" id="clientError" role="alert"></p><button class="p" id="clientSubmit">Entrar</button><button type="button" class="client-toggle" id="clientToggle">Criar conta</button><button type="button" id="clientClose">Fechar</button></form></div>
 <div id="adm"><div class="ab"><h2>Gestão · Country Pub <span class="admin-badge">Administração</span></h2><div><button id="ax">Ver site</button> <button id="ao">Sair</button></div></div><div class="wrap"><div class="kp" id="kp"></div><div class="tabs" id="tb"></div><div id="tv"></div></div></div>
 <div class="cart-drawer" id="cartDrawer" role="dialog" aria-modal="true" aria-labelledby="cartTitle">
@@ -398,10 +398,44 @@ hashPassword(password,salt).then(function(hash){if(clientRegister){var client={e
 localStorage.setItem("cp_customer_session",JSON.stringify({email:existing.email,name:existing.name}));$("clientError").textContent="";updateClientModal();toast("Bem-vindo, "+existing.name+"!");}).catch(function(err){$("clientError").textContent=err.message=="Senha incorreta"?"E-mail ou senha incorretos.":"Não foi possível salvar a conta neste navegador. Tente novamente."}).then(function(){$("clientSubmit").disabled=false})
 });
 updateClientModal();
-$("ax").addEventListener("click",closeA);$("ao").addEventListener("click",function(){localStorage.removeItem("cp_admin_session");closeA()});
+var adminAuth=import("./firebase-admin-login.js").catch(function(){
+  return null;
+});
+adminAuth.then(function(auth){
+  if(!auth)return;
+  auth.watchAdmin(function(allowed){
+    if(allowed){
+      closeL();
+      if(!$("adm").classList.contains("on"))openA();
+    }else if($("adm").classList.contains("on"))closeA();
+  });
+});
+$("ax").addEventListener("click",closeA);
+$("ao").addEventListener("click",async function(){
+  try{
+    const auth=await adminAuth;
+    if(!auth)throw new Error();
+    await auth.signOutAdmin();
+    closeA();
+  }catch(error){alert("Não foi possível sair da conta. Tente novamente.")}
+});
 document.addEventListener("keydown",function(e){if(e.key=="Escape"){closeL();closeClient()}});
-$("lf").addEventListener("submit",function(e){e.preventDefault();var email=$("lu").value.trim(),password=$("lp").value;if(/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)&&/^\d{8}$/.test(password)){role="a";if($("lr").checked)localStorage.setItem("cp_admin_session",JSON.stringify({u:email,r:"a"}));else localStorage.removeItem("cp_admin_session");closeL();openA()}else $("le").textContent="Informe um e-mail válido e uma senha com exatamente 8 dígitos.";});
-if(localStorage.getItem("cp_admin_session")){try{var session=JSON.parse(localStorage.getItem("cp_admin_session"));if(session&&session.r=="a"&&/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(session.u))openA();else localStorage.removeItem("cp_admin_session")}catch(e){localStorage.removeItem("cp_admin_session")}}
+$("lf").addEventListener("submit",async function(e){
+  e.preventDefault();
+  const button=e.currentTarget.querySelector(".p");
+  if(button.disabled)return;
+  button.disabled=true;
+  $("le").textContent="Verificando…";
+  try{
+    const auth=await adminAuth;
+    if(!auth)throw new Error("Não foi possível carregar o Firebase. Abra o site por HTTPS ou localhost e tente novamente.");
+    await auth.signInAdmin($("lu").value.trim(),$("lp").value,$("lr").checked);
+    $("lp").value="";
+    closeL();
+    if(!$("adm").classList.contains("on"))openA();
+  }catch(error){$("le").textContent=error.message}
+  finally{button.disabled=false}
+});
 })();
 </script>
 </body>
