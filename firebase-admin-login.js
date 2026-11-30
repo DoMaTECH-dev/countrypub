@@ -1,7 +1,7 @@
 import { initializeApp } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-app.js";
 import {
   browserLocalPersistence, browserSessionPersistence, getAuth, onAuthStateChanged,
-  sendEmailVerification, setPersistence, signInWithEmailAndPassword, signOut
+  setPersistence, signInWithEmailAndPassword, signOut
 } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-auth.js";
 
 const app = initializeApp({
@@ -12,9 +12,10 @@ const app = initializeApp({
 });
 const auth = getAuth(app);
 const adminEmail = "pubcountrypub@gmail.com";
+const adminUid = "mEGLRyqOsOYeIkfLtcLrz4qGseF2";
 
 function isAdmin(user) {
-  return user?.email === adminEmail && user.emailVerified === true;
+  return user?.email === adminEmail && user.uid === adminUid;
 }
 
 export function watchAdmin(listener) {
@@ -29,12 +30,8 @@ export async function signInAdmin(email, password, remember) {
     await setPersistence(auth, remember ? browserLocalPersistence : browserSessionPersistence);
     const { user } = await signInWithEmailAndPassword(auth, adminEmail, password);
     if (!isAdmin(user)) {
-      try {
-        await sendEmailVerification(user);
-      } finally {
-        await signOut(auth);
-      }
-      throw new Error("Enviamos um link de verificação. Confirme o e-mail e entre novamente.");
+      await signOut(auth);
+      throw new Error("Esta conta não tem acesso ao painel administrativo.");
     }
   } catch (error) {
     if (!error.code) throw error;
