@@ -22,7 +22,10 @@ header.main .wrap{display:flex;align-items:center;gap:20px;padding-top:16px;padd
 .search{flex:1;min-width:220px;display:flex}
 .search input{flex:1;min-width:0;padding:12px 14px;border:1px solid var(--line);border-right:0;border-radius:8px 0 0 8px;background:var(--bg);color:var(--ink);font:inherit}
 .search button{padding:0 20px;border:0;border-radius:0 8px 8px 0;background:var(--brand);color:var(--brand-ink);font:600 15px inherit;cursor:pointer}
-.enter{border:1px solid var(--line);color:var(--muted);padding:7px 11px;border-radius:6px;font-weight:500;font-size:13px;background:transparent}.enter:hover{border-color:var(--hl);color:var(--ink)}
+.brand{display:flex;align-items:center;gap:6px;min-width:0}
+.admin-access{display:inline-flex;align-items:center;justify-content:center;width:30px;height:30px;border-radius:50%;color:var(--hl);opacity:.55;flex:none;transition:opacity .2s,background .2s}
+.admin-access:hover{opacity:1;background:rgba(255,255,255,.06)}
+.admin-access svg{width:16px;height:16px}
 
 .cart{background:var(--accent);color:#1a1612;padding:10px 16px;border-radius:8px;font-weight:600;border:0;cursor:pointer;font-family:inherit;font-size:15px}
 nav.cats{background:var(--surface);border-bottom:1px solid var(--line)}
@@ -97,12 +100,9 @@ th{color:var(--muted);font-weight:600}
 .in{color:#6fcf8a}.out,.low{color:#ef7b6e}.low{font-weight:600}
 #lm{position:fixed;inset:0;z-index:60;background:rgba(0,0,0,.72);display:none;place-items:center;padding:20px}
 #lm.on{display:grid}
-#clm{position:fixed;inset:0;z-index:60;background:rgba(0,0,0,.72);display:none;place-items:center;padding:20px}
-#clm.on{display:grid}
 .lm{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:28px;width:100%;max-width:360px;display:grid;gap:12px}
 .lm .err{color:#ef7b6e;font-size:14px;min-height:20px;margin:0}
 .client-toggle{border:0!important;background:transparent!important;color:var(--hl)!important;padding:4px!important}
-.admin-access{color:var(--muted);font-size:13px;margin-top:8px}
 .admin-access:hover{color:var(--hl);opacity:1}
 .client-session{color:var(--muted);margin:0 0 10px}
 @media (prefers-reduced-motion:reduce){*{transition:none!important}}
@@ -115,7 +115,6 @@ header.main{background:#0e0d0c;border-bottom:1px solid var(--line);box-shadow:0 
 .logo .lg{border:1px solid var(--line);background:#151310}
 .search input{background:#0a0a09;border-color:var(--line);color:var(--ink)}
 .search button{background:#211a12;color:#f2dfbd}
-.enter{border-color:var(--hl);color:var(--hl)}
 
 .cart,.btn{background:var(--accent);color:#0d0b09}
 nav.cats{background:#0e0d0c;border-color:var(--line)}
@@ -174,18 +173,18 @@ footer{background:#050505}
 .login-help code{color:var(--hl)}
 @media(max-width:600px){.checkout-card .row{grid-template-columns:1fr}.cart-panel{width:100%}}
 @media(max-width:700px){
-header.main .wrap{display:grid;grid-template-columns:minmax(0,1fr) auto auto;grid-template-areas:"logo cart enter" "search search search";gap:10px;padding:12px}
-.logo{grid-area:logo;min-width:0;gap:8px;font-size:clamp(15px,4vw,21px)}
+header.main .wrap{display:grid;grid-template-columns:minmax(0,1fr) auto;grid-template-areas:"logo cart" "search search";gap:10px;padding:12px}
+.brand{grid-area:logo}
+.logo{min-width:0;gap:8px;font-size:clamp(15px,4vw,21px)}
 .logo .lg{width:40px;height:40px}
 .logo span[data-brand]{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .search{grid-area:search;min-width:0;width:100%}
 .search input{min-width:0;width:0;padding:10px}
 .search button{padding:0 12px;white-space:nowrap}
-.enter{grid-area:enter;justify-self:end;display:inline-flex;align-items:center;min-height:44px;padding:8px 12px;font-size:13px;white-space:nowrap}
 .cart{grid-area:cart;justify-self:end;min-height:44px;padding:8px 12px;font-size:14px;white-space:nowrap}
 }
-@media(min-width:701px){header.main .cart{order:3}header.main .enter{order:4}}
-@media(max-width:360px){.logo{font-size:14px}.enter{padding:8px 10px;font-size:12px}.cart{padding:8px;font-size:12px}}
+@media(min-width:701px){header.main .cart{order:3}}
+@media(max-width:360px){.logo{font-size:14px}.cart{padding:8px;font-size:12px}.admin-access{width:26px;height:26px}}
 @media(max-width:700px){
 .banner{background-size:cover,100% auto;background-position:center,right 10%}
 .banner .btn{padding:10px 16px;font-size:14px}
@@ -201,10 +200,12 @@ footer .cols>.footer-store-info{grid-column:1;display:grid;justify-items:center;
 <body>
 
 <header class="main"><div class="wrap">
+<div class="brand">
 <a class="logo" href="#"><span data-brand>Country Pub</span></a>
+<a href="#" id="adminAccess" class="admin-access" aria-label="Acesso administrativo" title="Acesso administrativo"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><rect x="4" y="10" width="16" height="11" rx="2.5" fill="none" stroke="currentColor" stroke-width="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="12" cy="15.5" r="1.3" fill="currentColor"/></svg></a>
+</div>
 <form class="search" onsubmit="return false"><input type="search" placeholder="Pesquisar" aria-label="Pesquisar produtos"><button>Buscar</button></form>
 
-<a href="#" id="loginLink" class="enter">Entrar</a>
 <button class="cart">Carrinho (<span id="n">0</span>)</button>
 </div></header>
 <main class="wrap">
@@ -228,7 +229,6 @@ footer .cols>.footer-store-info{grid-column:1;display:grid;justify-items:center;
 
 <div class="footer-store-info"><span>Aberto de terça a domingo</span><span>A partir das 19:00</span><span>Centro • Santa Cecília – SC</span></div></div><div class="fine">© 2026 <span data-brand>Country Pub</span> · Desenvolvido por DoMatech · Contato: <a href="mailto:domatech.dev@gmail.com">domatech.dev@gmail.com</a> · Produtos para maiores de 18 anos.</div></div></footer>
 <div id="lm" role="dialog" aria-modal="true" aria-labelledby="lt"><form class="lm" id="lf"><h2 id="lt">Acesso administrativo</h2><input id="lu" type="email" placeholder="E-mail administrativo" autocomplete="username" aria-label="E-mail administrativo" required><input id="lp" type="password" placeholder="Senha" autocomplete="current-password" aria-label="Senha" required><label class="remember-row"><input id="lr" type="checkbox"> Manter acesso neste navegador</label><p class="err" id="le" role="alert"></p><button class="p">Entrar no painel</button><button type="button" class="client-toggle" id="forgotPassword">Esqueci minha senha</button><button type="button" id="lc">Cancelar</button></form></div>
-<div id="clm" role="dialog" aria-modal="true" aria-labelledby="clt"><form class="lm" id="clf"><h2 id="clt">Acesse sua conta</h2><p class="login-help">Entre ou crie sua conta para acompanhar seus pedidos.</p><div id="clientSession" hidden><p class="client-session" id="clientSessionText"></p><button type="button" id="clientLogout">Sair da conta</button></div><div id="clientFields"><input id="clientName" name="name" placeholder="Seu nome" autocomplete="name" aria-label="Seu nome" hidden><input id="clientEmail" name="email" type="email" placeholder="E-mail" autocomplete="email" aria-label="E-mail" required><input id="clientPassword" name="password" type="password" minlength="8" placeholder="Senha (mínimo 8 caracteres)" autocomplete="current-password" aria-label="Senha" required></div><p class="err" id="clientError" role="alert"></p><button class="p" id="clientSubmit">Entrar</button><button type="button" class="client-toggle" id="clientToggle">Criar conta</button><button type="button" id="adminAccess">Acesso administrativo</button><button type="button" id="clientClose">Fechar</button></form></div>
 <div id="adm"><div class="ab"><h2>Gestão · Country Pub <span class="admin-badge">Administração</span></h2><div><button id="ax">Ver site</button> <button id="ao">Sair</button></div></div><div class="wrap"><div class="kp" id="kp"></div><div class="tabs" id="tb"></div><div id="tv"></div></div></div>
 <div class="cart-drawer" id="cartDrawer" role="dialog" aria-modal="true" aria-labelledby="cartTitle">
 <button class="cart-backdrop" id="cartBackdrop" aria-label="Fechar carrinho"></button>
@@ -246,6 +246,15 @@ footer .cols>.footer-store-info{grid-column:1;display:grid;justify-items:center;
 <form id="checkoutForm">
 <label>Nome completo<input name="name" required autocomplete="name"></label>
 <label>WhatsApp / telefone<input name="phone" required inputmode="tel" autocomplete="tel"></label>
+<div id="checkoutAccount">
+<p class="login-help">Informe seu e-mail e crie uma senha. Se já comprou aqui, use a senha da sua conta.</p>
+<label>E-mail<input id="checkoutEmail" name="email" type="email" autocomplete="email" required></label>
+<label>Senha (mínimo 8 caracteres)<input id="checkoutPassword" name="password" type="password" minlength="8" autocomplete="current-password" required></label>
+</div>
+<div id="checkoutSession" hidden>
+<p class="login-help" id="checkoutSessionText"></p>
+<button type="button" class="client-toggle" id="checkoutLogout">Trocar de conta</button>
+</div>
 <label>Forma de retirada ou entrega<select name="delivery" id="deliveryMethod" required><option value="Retirada na loja">Retirada na loja</option><option value="Entrega local">Entrega local</option></select></label>
 <label id="deliveryAddressLabel" hidden>Endereço para entrega<input id="deliveryAddress" name="address" placeholder="Rua, número, bairro e cidade" autocomplete="street-address" disabled></label>
 <label id="deliveryReferenceLabel" hidden>Complemento / referência (opcional)<input name="reference" placeholder="Apartamento, casa, ponto de referência" disabled></label>
@@ -307,25 +316,62 @@ document.addEventListener("click",function(e){var buy=e.target.closest(".card bu
 document.querySelector(".cart").addEventListener("click",openCart);
 document.getElementById("cartClose").addEventListener("click",closeCart);
 document.getElementById("cartBackdrop").addEventListener("click",closeCart);
-document.getElementById("checkoutOpen").addEventListener("click",async function(){if(!cart.length){toast("Adicione um produto antes de finalizar");return}try{var api=await firebaseReady;if(!api.getCurrentUser()){closeCart();window.openClientAccount();toast("Entre na sua conta para finalizar o pedido.");return}closeCart();document.getElementById("checkoutError").textContent="";document.getElementById("checkoutModal").classList.add("on");document.body.style.overflow="hidden"}catch(error){console.error("Firebase authentication unavailable",error);toast("Não foi possível verificar sua conta. Tente novamente.")}});
+document.getElementById("checkoutOpen").addEventListener("click",async function(){if(!cart.length){toast("Adicione um produto antes de finalizar");return}closeCart();document.getElementById("checkoutError").textContent="";document.getElementById("checkoutModal").classList.add("on");document.body.style.overflow="hidden";try{var api=await firebaseReady;updateCheckoutAccount(api.getCurrentUser())}catch(error){console.error("Firebase authentication unavailable",error)}});
 function closeCheckout(){document.getElementById("checkoutModal").classList.remove("on");document.body.style.overflow=""}
 function syncDeliveryFields(){var delivery=document.getElementById("deliveryMethod").value=="Entrega local",address=document.getElementById("deliveryAddress"),addressLabel=document.getElementById("deliveryAddressLabel"),reference=document.querySelector('#checkoutForm [name="reference"]'),referenceLabel=document.getElementById("deliveryReferenceLabel");addressLabel.hidden=!delivery;address.required=delivery;address.disabled=!delivery;referenceLabel.hidden=!delivery;reference.disabled=!delivery;if(!delivery){address.value="";reference.value=""}}
 document.getElementById("deliveryMethod").addEventListener("change",syncDeliveryFields);
 syncDeliveryFields();
 document.getElementById("checkoutClose").addEventListener("click",closeCheckout);
 document.getElementById("checkoutBackdrop").addEventListener("click",closeCheckout);
-document.getElementById("checkoutForm").addEventListener("submit",async function(e){
-e.preventDefault();
-var f=new FormData(e.target),button=e.target.querySelector('button[type="submit"]');
-document.getElementById("checkoutError").textContent="";
-if(cart.length>25){document.getElementById("checkoutError").textContent="O pedido pode ter no máximo 25 produtos diferentes.";return}
-button.disabled=true;
+var checkoutUser=null;
+function updateCheckoutAccount(user){
+if(arguments.length)checkoutUser=user;
+var account=document.getElementById("checkoutAccount"),session=document.getElementById("checkoutSession");
+var email=document.getElementById("checkoutEmail"),password=document.getElementById("checkoutPassword");
+var logged=!!checkoutUser;
+account.hidden=logged;
+session.hidden=!logged;
+email.disabled=logged;
+password.disabled=logged;
+email.required=!logged;
+password.required=!logged;
+if(logged)document.getElementById("checkoutSessionText").textContent="Você está comprando como "+(checkoutUser.displayName||checkoutUser.email)+" ("+checkoutUser.email+").";
+}
+function authErrorMessage(error){var messages={"auth/email-already-in-use":"Já existe uma conta com este e-mail.","auth/invalid-email":"Informe um e-mail válido.","auth/weak-password":"A senha precisa ter pelo menos 8 caracteres.","auth/missing-password":"Informe uma senha.","auth/invalid-credential":"E-mail ou senha incorretos.","auth/wrong-password":"E-mail ou senha incorretos.","auth/user-not-found":"E-mail ou senha incorretos.","auth/too-many-requests":"Muitas tentativas. Aguarde e tente novamente.","auth/network-request-failed":"Sem conexão com o Firebase. Verifique a internet e tente novamente.","auth/unauthorized-domain":"Este domínio não está autorizado no Firebase.","auth/operation-not-allowed":"O cadastro por e-mail não está habilitado no Firebase."};return messages[error.code]||error.message||"Não foi possível autenticar. Tente novamente."}
+document.getElementById("checkoutLogout").addEventListener("click",async function(){
 try{
 var api=await firebaseReady;
-if(!api.getCurrentUser()){closeCheckout();window.openClientAccount();document.getElementById("clientError").textContent="Entre na sua conta para finalizar o pedido.";return}
+await api.signOut();
+updateCheckoutAccount(null);
+document.getElementById("checkoutEmail").focus();
+}catch(error){console.error("Could not sign out customer",error);document.getElementById("checkoutError").textContent="Não foi possível trocar de conta. Tente novamente."}
+});
+document.getElementById("checkoutForm").addEventListener("submit",async function(e){
+e.preventDefault();
+var f=new FormData(e.target),button=e.target.querySelector('button[type="submit"]'),errorEl=document.getElementById("checkoutError");
+errorEl.textContent="";
+if(cart.length>25){errorEl.textContent="O pedido pode ter no máximo 25 produtos diferentes.";return}
+button.disabled=true;
+try{
+var api=await firebaseReady,user=api.getCurrentUser();
+if(!user){
+var email=String(f.get("email")||"").trim().toLowerCase(),password=String(f.get("password")||""),name=String(f.get("name")||"").trim();
+if(!email||!password){errorEl.textContent="Informe seu e-mail e uma senha para criar sua conta e finalizar o pedido.";return}
+if(password.length<8){errorEl.textContent="A senha precisa ter pelo menos 8 caracteres.";return}
+try{user=await api.createAccount(email,password,name)}
+catch(createError){
+if(createError.code!="auth/email-already-in-use")throw createError;
+try{user=(await api.signIn(email,password)).user}
+catch(signInError){
+if(["auth/invalid-credential","auth/wrong-password","auth/user-not-found"].includes(signInError.code)){errorEl.textContent="Este e-mail já tem uma conta. Informe a senha correta ou use outro e-mail.";return}
+throw signInError
+}
+}
+updateCheckoutAccount(user);
+}
 await api.placeOrder({customer:String(f.get("name")).trim(),phone:String(f.get("phone")).trim(),delivery:f.get("delivery"),address:f.get("address")||"",reference:f.get("reference")||"",payment:f.get("payment"),notes:f.get("notes")||"",items:cart.map(function(x){return {name:x.name,q:x.q,price:x.price}})});
-cart=[];cartSave();e.target.reset();syncDeliveryFields();closeCheckout();toast("Pedido registrado com sucesso!");
-}catch(error){console.error("Could not save order to Firestore",error);document.getElementById("checkoutError").textContent="Não foi possível salvar seu pedido. Verifique sua conexão e tente novamente."}
+cart=[];cartSave();e.target.reset();syncDeliveryFields();updateCheckoutAccount();closeCheckout();toast("Pedido registrado com sucesso!");
+}catch(error){console.error("Could not save order to Firestore",error);errorEl.textContent=String(error.code||"").indexOf("auth/")===0?authErrorMessage(error):"Não foi possível salvar seu pedido. Verifique sua conexão e tente novamente."}
 finally{button.disabled=false}
 });
 var searchForm=document.querySelector(".search");
@@ -335,7 +381,7 @@ cartSave();
 </script>
 <script>
 (function(){
-var K="cp_admin",D,tab="v",role="a",orders=[],clientUser=null,openingAdmin=null;
+var K="cp_admin",D,tab="v",role="a",orders=[],openingAdmin=null;
 var $=function(i){return document.getElementById(i)};
 var fmt=function(v){return v.toLocaleString("pt-BR",{style:"currency",currency:"BRL"})};
 var esc=function(s){return String(s).replace(/[&<>"]/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]})};
@@ -397,14 +443,6 @@ function openA(){if($("adm").classList.contains("on"))return Promise.resolve();i
 function closeA(){$("adm").classList.remove("on");document.body.style.overflow=""}
 function openL(){$("le").textContent="";$("lf").reset();if(!$("lu").value)$("lu").value="pubcountrypub@gmail.com";$("lm").classList.add("on");$("lu").focus()}
 function closeL(){$("lm").classList.remove("on")}
-function closeClient(){$("clm").classList.remove("on")}
-var clientRegister=false;
-function currentClient(){return clientUser}
-function updateClientModal(user){if(arguments.length)clientUser=user;var client=currentClient(),fields=$("clientFields"),session=$("clientSession");$("loginLink").textContent=client?"Minha conta":"Entrar";session.hidden=!client;fields.hidden=!!client;$("clientSubmit").hidden=!!client;$("clientToggle").hidden=!!client;if(client)$("clientSessionText").textContent="Olá, "+(client.displayName||client.email)+" ("+client.email+")"}
-function openClient(){$("clientError").textContent="";$("clf").reset();clientRegister=false;$("clientName").hidden=true;$("clientName").required=false;$("clt").textContent="Acesse sua conta";$("clientSubmit").textContent="Entrar";$("clientToggle").textContent="Criar conta";updateClientModal();$("clm").classList.add("on");if(!currentClient())$("clientEmail").focus()}
-window.openClientAccount=openClient;
-function authErrorMessage(error){var messages={"auth/email-already-in-use":"Já existe uma conta com este e-mail.","auth/invalid-email":"Informe um e-mail válido.","auth/weak-password":"A senha precisa ter pelo menos 8 caracteres.","auth/invalid-credential":"E-mail ou senha incorretos.","auth/wrong-password":"E-mail ou senha incorretos.","auth/user-not-found":"E-mail ou senha incorretos.","auth/too-many-requests":"Muitas tentativas. Aguarde e tente novamente.","auth/network-request-failed":"Sem conexão com o Firebase. Verifique a internet e tente novamente."};return messages[error.code]||error.message||"Não foi possível autenticar. Tente novamente."}
-$("loginLink").addEventListener("click",function(e){e.preventDefault();openClient()});
 $("lc").addEventListener("click",closeL);
 $("forgotPassword").addEventListener("click",async function(){
   try{
@@ -416,17 +454,10 @@ $("forgotPassword").addEventListener("click",async function(){
     $("le").textContent="Não foi possível enviar o e-mail de redefinição. Tente novamente.";
   }
 });
-$("clientClose").addEventListener("click",closeClient);
-$("adminAccess").addEventListener("click",function(){closeClient();openL()});
-$("clientToggle").addEventListener("click",function(){clientRegister=!clientRegister;$("clientError").textContent="";$("clientName").hidden=!clientRegister;$("clientName").required=clientRegister;$("clt").textContent=clientRegister?"Criar conta":"Acesse sua conta";$("clientSubmit").textContent=clientRegister?"Criar conta":"Entrar";$("clientToggle").textContent=clientRegister?"Já tenho uma conta":"Criar conta"});
-$("clientLogout").addEventListener("click",async function(){try{await(await window.countryPubFirebaseReady).signOut();$("clientError").textContent="Você saiu da sua conta."}catch(error){console.error("Could not sign out customer",error);$("clientError").textContent="Não foi possível sair da sua conta. Tente novamente."}});
-$("clf").addEventListener("submit",async function(e){e.preventDefault();var email=$("clientEmail").value.trim().toLowerCase(),password=$("clientPassword").value,name=$("clientName").value.trim();$("clientSubmit").disabled=true;$("clientError").textContent="Conectando...";
-try{var auth=await window.countryPubFirebaseReady,user;if(clientRegister)user=await auth.createAccount(email,password,name);else user=(await auth.signIn(email,password)).user;$("clientPassword").value="";updateClientModal(user);toast("Bem-vindo, "+(user.displayName||user.email)+"!")}catch(error){console.error("Firebase customer authentication failed",error);$("clientError").textContent=authErrorMessage(error)}finally{$("clientSubmit").disabled=false}
-});
-updateClientModal();
+$("adminAccess").addEventListener("click",function(e){e.preventDefault();openL()});
 var adminAuth=window.countryPubFirebaseReady;
 adminAuth.then(function(auth){
-  auth.watchUser(updateClientModal);
+  auth.watchUser(updateCheckoutAccount);
   auth.watchAdmin(function(allowed){
     if(allowed){
       closeL();
@@ -442,7 +473,7 @@ $("ao").addEventListener("click",async function(){
     closeA();
   }catch(error){console.error("Could not sign out admin",error);alert("Não foi possível sair da conta. Tente novamente.")}
 });
-document.addEventListener("keydown",function(e){if(e.key=="Escape"){closeL();closeClient()}});
+document.addEventListener("keydown",function(e){if(e.key=="Escape"){closeL();closeCheckout()}});
 $("lf").addEventListener("submit",async function(e){
   e.preventDefault();
   const button=e.currentTarget.querySelector(".p");
