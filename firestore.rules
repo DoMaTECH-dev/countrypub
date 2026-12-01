@@ -1,0 +1,47 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    function admin() {
+      return request.auth != null
+        && request.auth.uid == 'mEGLRyqOsOYeIkfLtcLrz4qGseF2';
+    }
+
+    function validOrder() {
+      let order = request.resource.data;
+      return request.auth != null
+        && order.keys().hasAll(['uid', 'createdAt', 'status', 'items', 'customer', 'phone', 'delivery', 'address', 'reference', 'payment', 'notes'])
+        && order.keys().hasOnly(['uid', 'createdAt', 'status', 'items', 'customer', 'phone', 'delivery', 'address', 'reference', 'payment', 'notes'])
+        && order.uid == request.auth.uid
+        && order.createdAt == request.time
+        && order.status == 'Novo'
+        && order.items is list && order.items.size() > 0 && order.items.size() <= 25
+        && order.customer is string && order.customer.size() > 0 && order.customer.size() <= 120
+        && order.phone is string && order.phone.size() > 0 && order.phone.size() <= 40
+        && order.delivery in ['Entrega local', 'Retirada na loja']
+        && order.address is string && order.address.size() <= 300
+        && (order.delivery != 'Entrega local' || order.address.size() > 0)
+        && order.reference is string && order.reference.size() <= 180
+        && order.payment in ['Pix', 'Dinheiro', 'Cartão de crédito na entrega', 'Cartão de débito na entrega']
+        && order.notes is string && order.notes.size() <= 500;
+    }
+
+    match /store/catalog {
+      allow get: if true;
+      allow create, update: if admin();
+    }
+
+    match /store/inventory {
+      allow get, create, update: if admin();
+    }
+
+    match /store/admin {
+      allow get, create, update: if admin();
+    }
+
+    match /orders/{id} {
+      allow create: if validOrder();
+      allow get: if admin() || (request.auth != null && resource.data.uid == request.auth.uid);
+      allow list, update: if admin();
+    }
+  }
+}
