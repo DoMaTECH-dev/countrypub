@@ -23,7 +23,7 @@ const catalogRef = doc(db, "store", "catalog");
 const inventoryRef = doc(db, "store", "inventory");
 const adminRef = doc(db, "store", "admin");
 
-function isAdmin(user) {
+export function isAdmin(user) {
   return !!user && user.uid === adminUid;
 }
 
