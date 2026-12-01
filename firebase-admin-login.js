@@ -1,7 +1,7 @@
 import { initializeApp } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-app.js";
 import {
   browserLocalPersistence, browserSessionPersistence, getAuth, onAuthStateChanged,
-  createUserWithEmailAndPassword, setPersistence,
+  createUserWithEmailAndPassword, sendPasswordResetEmail, setPersistence,
   signInWithEmailAndPassword, signOut as firebaseSignOut, updateProfile
 } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-auth.js";
 import {
@@ -56,6 +56,10 @@ export function signIn(email, password) {
 
 export function signOut() {
   return firebaseSignOut(auth);
+}
+
+export function sendAdminPasswordReset() {
+  return sendPasswordResetEmail(auth, adminEmail);
 }
 
 export async function signInAdmin(email, password, remember) {
