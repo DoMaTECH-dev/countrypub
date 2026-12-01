@@ -116,6 +116,10 @@ export async function loadInventory(fallback) {
   if (!Array.isArray(stock)) {
     throw new Error("O estoque do Firestore está em um formato inválido.");
   }
+  if (!stock.length && Array.isArray(fallback) && fallback.length) {
+    await saveInventory(fallback);
+    return fallback.slice();
+  }
   return stock;
 }
 
@@ -139,11 +143,29 @@ export async function ensureCatalog(products, stock) {
 
 export async function loadAdminData(fallback) {
   const snapshot = await getDoc(adminRef);
+  const local = fallback || {};
   if (!snapshot.exists()) {
-    await saveAdminData(fallback);
-    return fallback;
+    await saveAdminData(local);
+    return local;
   }
-  return Object.assign({}, fallback, snapshot.data());
+  const remote = snapshot.data() || {};
+  const hasLocal = ["sales", "debts", "cash", "bills"].some(
+    key => Array.isArray(local[key]) && local[key].length
+  );
+  const hasRemote = ["sales", "debts", "cash", "bills"].some(
+    key => Array.isArray(remote[key]) && remote[key].length
+  );
+  if (hasLocal && !hasRemote) {
+    const merged = Object.assign({}, local, remote);
+    ["sales", "debts", "cash", "bills"].forEach(key => {
+      if (!Array.isArray(merged[key]) || !merged[key].length) {
+        if (Array.isArray(local[key])) merged[key] = local[key];
+      }
+    });
+    await saveAdminData(merged);
+    return merged;
+  }
+  return Object.assign({}, local, remote);
 }
 
 export function saveAdminData(data) {

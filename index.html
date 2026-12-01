@@ -279,7 +279,7 @@ var productImages={
 "Vaporizador portátil":{url:"https://live.staticflickr.com/7418/10999583433_4aa136aa93_b.jpg",source:"https://www.flickr.com/photos/87735223@N02/10999583433",creator:"lindsay-fox",license:"CC BY 2.0",licenseUrl:"https://creativecommons.org/licenses/by/2.0/"}
 };
 var PRODUCTS_KEY="cp_site_products";
-var firebaseReady=import("./firebase-admin-login.js");
+var firebaseReady=import("./firebase-admin-login.js?v=20261201a");
 window.countryPubFirebaseReady=firebaseReady;
 function money(value){return Number(value).toLocaleString("pt-BR",{style:"currency",currency:"BRL"})}
 function cacheProducts(products){try{localStorage.setItem(PRODUCTS_KEY,JSON.stringify(products))}catch(error){console.warn("Could not cache catalog locally",error)}}
